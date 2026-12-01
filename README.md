@@ -207,6 +207,18 @@ Các URL và thông tin cấu hình môi trường được quản lý qua fixtu
 
 ## Minh chứng kiểm thử
 
+### Kết quả GitHub Actions Sprint 3
+
+![GitHub Actions Sprint 3](docs/evidence/ci-sprint3.png)
+
+Workflow CI #9 trên nhánh feature/sprint3 đã chạy thành công:
+- Chromium, Firefox và WebKit: PASS.
+- BUGGY: 23 passed, 7 failed.
+- Workflow tổng thể: Success nhờ continue-on-error cho job BUGGY.
+- Artifacts: 4 báo cáo HTML và 1 bộ Playwright traces.
+
+So với kết quả local, BUGGY CI có thêm một test thất bại liên quan đến xác thực email. Trace cho thấy email sai định dạng được đánh dấu ng-valid. Lỗi này chưa được tính vào 5 lỗi chính thức do chưa kiểm chứng lại trên cùng môi trường Docker.
+
 ### Playwright Trace Viewer
 
 Ảnh minh chứng lỗi điều hướng Home trên môi trường BUGGY. Khi người dùng nhấn Home, ứng dụng vẫn ở trang Contact thay vì trở về trang chủ.
