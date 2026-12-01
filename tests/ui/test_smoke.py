@@ -1,4 +1,4 @@
-
+﻿
 import pytest
 from playwright.sync_api import expect
 
@@ -37,9 +37,14 @@ def test_smoke_add_three_claw_hammers(page):
     cart_badge = page.get_by_test_id("cart-quantity")
     expect(cart_badge).to_have_text("3")
 
+    cart = product.go_to_cart()
+    expect(cart.product_titles).to_have_count(1)
+    expect(cart.product_titles.first).to_have_text("Claw Hammer")
+    expect(cart.quantities.first).to_have_value("3")
+
 
 @pytest.mark.smoke
-def test_smoke_invalid_login(page):
+def test_smoke_invalid_login(page, base_url):
     """Goal: Log in using a nonexistent account.
     Precondition: Login page is accessible.
     Expected: Error is displayed and login page remains open.
@@ -49,7 +54,7 @@ def test_smoke_invalid_login(page):
 
     expect(login.error).to_contain_text("Invalid email or password")
     expect(page).to_have_url(
-        "https://practicesoftwaretesting.com/auth/login"
+        f"{base_url}{LoginPage.route_prefix}/auth/login"
     )
 
 
