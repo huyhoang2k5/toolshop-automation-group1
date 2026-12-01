@@ -1,4 +1,4 @@
-
+﻿
 import re
 import pytest
 from playwright.sync_api import expect
@@ -200,3 +200,94 @@ def test_ui_12_contact_invalid_email(page):
 
     # Verify the user remains on the contact page
     expect(page).to_have_url(re.compile(r"/contact$"))
+
+@pytest.mark.ui
+@pytest.mark.regression
+def test_ui_13_home_navigation(page, base_url):
+    """Verify Home navigation returns to the product listing."""
+    contact = ContactPage(page).open()
+
+    expect(contact.nav_home).to_be_visible()
+    contact.nav_home.click()
+
+    home = HomePage(page)
+    expect(page).to_have_url(
+        f"{base_url}{home.route_prefix}/"
+    )
+    expect(home.product_names.first).to_be_visible()
+
+@pytest.mark.ui
+@pytest.mark.regression
+def test_ui_14_contact_subject_options_are_valid(page):
+    """Verify contact subject options contain no error messages."""
+    contact = ContactPage(page).open()
+
+    expect(contact.subject).to_be_visible()
+    options = contact.subject.locator("option")
+    expect(options).not_to_have_count(0)
+
+    labels = options.all_inner_texts()
+    invalid = [
+        label for label in labels
+        if "error" in label.lower()
+    ]
+
+    assert not invalid, f"Invalid subject options: {invalid}"
+
+@pytest.mark.ui
+@pytest.mark.regression
+def test_ui_15_sort_products_by_price_descending(page):
+    """Verify products are sorted by price from high to low."""
+    home = HomePage(page).open()
+
+    expect(home.product_names.first).to_be_visible()
+
+    home.sort_by("price,desc")
+
+    expect(home.sort_select).to_have_value("price,desc")
+    expect(home.sorting_completed).to_be_visible()
+
+    prices = home.prices()
+
+    assert len(prices) >= 2, "Not enough products to verify sorting"
+    assert prices == sorted(prices, reverse=True), (
+        f"Products are not sorted by descending price: {prices}"
+    )
+
+@pytest.mark.ui
+@pytest.mark.regression
+def test_ui_16_sort_products_by_name_descending(page):
+    """Verify products are sorted by name from Z to A."""
+    home = HomePage(page).open()
+    expect(home.product_names.first).to_be_visible()
+
+    home.sort_by("name,desc")
+
+    expect(home.sort_select).to_have_value("name,desc")
+    expect(home.sorting_completed).to_be_visible()
+
+    names = home.product_names.all_inner_texts()
+    assert len(names) >= 2
+    assert names == sorted(names, key=str.casefold, reverse=True), (
+        f"Products are not sorted by descending name: {names}"
+    )
+
+@pytest.mark.ui
+@pytest.mark.regression
+def test_ui_17_brand_logo_loads_correctly(page):
+    """Verify the Toolshop brand logo renders correctly."""
+    HomePage(page).open()
+
+    logo = page.get_by_role(
+        "link", name="Practice Software Testing - Toolshop"
+    ).locator("img, svg")
+
+    expect(logo).to_be_visible()
+
+    if logo.evaluate("(el) => el.localName") == "img":
+        expect(logo).to_have_js_property("complete", True)
+        assert logo.evaluate("(img) => img.naturalWidth") > 0, (
+            "Toolshop brand logo failed to load"
+        )
+    else:
+        expect(logo.locator("path").first).to_be_attached()
