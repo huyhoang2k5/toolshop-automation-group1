@@ -197,11 +197,29 @@ python -m pytest tests/ -v
 python -m pytest -m smoke -v
 ```
 
+### Chạy riêng API Test
+
+```powershell
+python -m pytest -m api -v
+```
+
+Bộ kiểm thử API gồm 10 test case trong `tests/api/test_api.py` và `tests/api/test_parametrize.py` (kết hợp dữ liệu tham số hóa từ `tests/data/api_cases.json`), sử dụng `Playwright APIRequestContext` để kiểm tra:
+- Trạng thái dịch vụ (`GET /status`) và cấu trúc JSON danh sách sản phẩm (`GET /products`).
+- Phản hồi từ chối truy cập `401 Unauthorized` khi gọi các endpoint bảo vệ (`/users/me`, `/users/999999`) không kèm Bearer token.
+- Luồng đăng ký tài khoản kiểm thử tự động mỗi phiên chạy, đăng nhập lấy Bearer token và truy xuất hồ sơ `GET /users/me`.
+- Khởi tạo giỏ hàng qua `POST /carts` (`201 Created` trên PROD; trả về `404` trên API BUGGY công khai).
+
 ### Chạy riêng BDD Test
 
 ```powershell
-python -m pytest tests/bdd -v
+python -m pytest -m bdd -v
 ```
+
+Bộ kiểm thử BDD sử dụng `pytest-bdd` kết nối kịch bản Gherkin `Scenario Outline` trong `tests/bdd/features/search.feature` (với bảng `Examples` cho từ khóa `pliers` và `hammer`) với các step definitions tại `tests/bdd/test_search_bdd.py`. Các bước tái sử dụng `HomePage`, đồng bộ qua trạng thái `search_completed` và xác nhận mọi sản phẩm hiển thị đều chứa từ khóa tìm kiếm (không phân biệt hoa thường).
+
+### Tái hiện lỗi trên môi trường BUGGY
+
+Quy trình thiết lập biến môi trường trên Windows PowerShell, macOS/Linux, khởi chạy Docker cục bộ và lệnh chạy tái hiện từng lỗi kèm thu thập Playwright Trace được trình bày chi tiết tại mục **Hướng dẫn tái hiện lỗi** trong [BUG_REPORT.md](docs/BUG_REPORT.md).
 
 Các URL và thông tin cấu hình môi trường được quản lý qua fixtures và biến môi trường. Không đưa token, file `.env` hoặc dữ liệu nhạy cảm lên GitHub.
 
